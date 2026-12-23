@@ -1,0 +1,65 @@
+================================================================================
+LEGAL DISCLAIMER & INTELLECTUAL PROPERTY NOTICE (CD PROJEKT RED)
+================================================================================
+
+1. Intellectual Property Rights
+All intellectual property rights, trademarks, service marks, trade names, card
+names, card descriptions, game mechanics, lore, artwork references, and related
+assets associated with "GWENT: The Witcher Card Game" and "The Witcher" universe
+belong exclusively to CD PROJEKT S.A. / CD PROJEKT RED.
+
+2. Unofficial Hobby Project & No Claim of Ownership
+This repository (GwentAI) is an independent, non-commercial hobby project created
+solely for personal learning, experimentation, and educational purposes. The
+author makes no claim of ownership, copyright, or affiliation with respect to
+GWENT or any CD PROJEKT RED intellectual property. This project is not
+affiliated with, endorsed by, sponsored by, or officially connected to CD PROJEKT
+S.A. / CD PROJEKT RED in any way.
+
+3. Permitted API Usage & Dataset Policy
+Any game or card metadata referenced during the development of this project was
+accessed solely within the scope permitted by CD PROJEKT RED's publicly
+accessible APIs/endpoints. No raw training dataset or scraped database is
+included or distributed in this repository; only the author's original source
+code and trained model weights are provided.
+
+---
+TÜRKÇE YASAL UYARI / LİSANS BİLDİRİMİ
+
+"GWENT: The Witcher Card Game" oyununa ait tüm telif hakları, ticari markalar,
+kart isimleri, yetenek metinleri, oyun mekanikleri ve ilgili tüm fikri mülkiyet
+hakları münhasıran CD PROJEKT S.A. / CD PROJEKT RED'e aittir.
+
+Bu proje (GwentAI), herhangi bir ticari amaç güdülmeden, yalnızca kişisel gelişim
+ve hobi amacıyla geliştirilmiş gayriresmî bir çalışmadır. Yazar, CD PROJEKT RED'e
+ait hiçbir varlık üzerinde hak iddia etmemekte ve herhangi bir resmi bağ ya da
+onay beyan etmemektedir. Proje geliştirilirken yalnızca CD PROJEKT RED'in izin
+verdiği sınırlar dahilinde herkese açık API uç noktalarından veri çekilmiştir.
+Eğitim veri seti bu depoda paylaşılmamaktadır.
+
+================================================================================
+MIT LICENSE (APPLIES ONLY TO ORIGINAL AUTHOR-WRITTEN SOURCE CODE)
+================================================================================
+
+Copyright (c) 2026 Alperen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of the original source code in this software and associated documentation files
+(the "Software") — explicitly excluding all third-party intellectual property
+and trademarks owned by CD PROJEKT S.A. / CD PROJEKT RED — to deal in the
+Software without restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
+Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice, the CD PROJEKT RED Legal Disclaimer above, and this
+permission notice shall be included in all copies or substantial portions of
+the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

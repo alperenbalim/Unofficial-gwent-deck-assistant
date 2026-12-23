@@ -1,0 +1,97 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[turkish]{babel}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    urlcolor=blue!60!black,
+    pdftitle={GwentAI - Proje Genel Bakış},
+    pdfauthor={Alperen}
+}
+
+\title{\textbf{GwentAI: Yapay Zekâ Destekli Deste Öneri Sistemi}\\[0.4em]
+\large Basitleştirilmiş Proje Özeti ve Mimari Tanıtımı}
+\author{Alperen}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\textbf{GwentAI}, \textit{GWENT: The Witcher Card Game} için hobi ve öğrenme amacıyla geliştirilmiş yapay zekâ destekli bir deste oluşturma (deckbuilding) asistanıdır. Proje, bir oyuncunun seçtiği lider yeteneği ve mevcut kartlarına bakarak destedeki eksik slotlar için en uyumlu kartları önerir; aynı zamanda destenin temel oyun kurallarına uygunluğunu canlı olarak kontrol eder. Sistem, PyTorch tabanlı bir \textit{Set Transformer} derin öğrenme modelini, Gwent'e özgü sezgisel bir kural motoru (\textit{Heuristic Rule Engine}), FastAPI tabanlı bir arka uç servisi ve React tabanlı bir web arayüzü ile birleştirir.
+\end{abstract}
+
+\section{Proje Ne Yapar?}
+Gwent'te bir deste kurarken sadece güçlü kartları seçmek yetmez; kartların birbiriyle sinerji oluşturması, provizyon (bütçe) sınırının aşılmaması, faksiyon kurallarına uyulması ve destede belirli rollerin dengeli dağılması gerekir. \textbf{GwentAI} bu süreci basitleştirmek için şu temel özellikleri sunar:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Akıllı Kart Önerisi:} Mevcut destedeki eksik kartlar için sinerji odaklı en iyi kart adaylarını sıralar.
+    \item \textbf{Canlı Kural Doğrulama:} Minimum 25 kart, minimum 13 birim (\textit{Unit}), lider provizyon limiti, kopya sınırları (Altın en fazla 1, Bronz en fazla 2) ve faksiyon uyumluluğunu otomatik denetler.
+    \item \textbf{Stratejik Dengeleme:} Modelin ham önerilerini, deste arketipine ve eksik rollere göre filtreleyip yeniden puanlar.
+    \item \textbf{Etkileşimli Web Arayüzü:} Kart arama, filtreleme, lider/stratagem seçme ve tek tıkla önerilen kartları desteye ekleme imkânı verir.
+\end{itemize}
+
+\section{Sistem Nasıl Çalışır? (Basitleştirilmiş Akış)}
+Kullanıcı arayüzden ``Öneri Al'' dediğinde sistem dört basit adımda çalışır:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Girdi Hazırlama:} Seçilen lider, faksiyon, destedeki mevcut kartlar ve doldurulması istenen eksik slot sayısı arka uçtaki \texttt{/api/recommend} ucuna gönderilir.
+    \item \textbf{Derin Öğrenme Tahmini (Set Transformer):} Eğitilmiş yapay zekâ modeli desteyi inceleyerek her boş slot için en yüksek sinerjiye sahip ilk 20 aday kartı üretir.
+    \item \textbf{Kural Motoru ile Filtreleme ve Yeniden Sıralama:} Sezgisel kural motoru bu 20 adayı Gwent kurallarına ve stratejik dengeye göre eler ve yeniden puanlar.
+    \item \textbf{Sonuç Sunumu:} En yüksek nihai puana sahip ilk 5 öneri, kart bilgileriyle birlikte kullanıcı arayüzünde gösterilir.
+\end{enumerate}
+
+\section{Temel Bileşenler}
+
+\subsection{1. Yapay Zekâ Modeli (\texttt{GwentSetTransformer})}
+Model, \texttt{backend/Gwent\_Deck\_Model.py} içinde PyTorch kullanılarak tasarlanmıştır.
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Sırasız Küme Yaklaşımı:} Bir kart destesindeki kartların sırası önemli olmadığı için modelde konumsal kodlama (\textit{Positional Encoding}) kullanılmaz; deste bir küme (\textit{set}) olarak işlenir.
+    \item \textbf{Çoklu Gömme (Embedding) Katmanları:} Her kart; kimlik (Card ID), kart türü (Unit, Special, Artifact, Leader, Stratagem), faksiyon ve renk (Bronze, Gold, Leader) bilgilerinin toplamı ile temsil edilir.
+    \item \textbf{Maskelenmiş Tahmin Eğitimi:} Dil modellerindeki \textit{Masked Language Modeling} (MLM) mantığına benzer şekilde, eğitim sırasında destedeki bazı kartlar gizlenir ve modelin kalan kartlara bakarak gizlenen kartı doğru tahmin etmesi öğretilir.
+    \item \textbf{Mimari Özeti:} 256 boyutlu gömme vektörleri, 8 dikkat başlığı (\textit{attention head}) ve 4 Transformer Encoder katmanından oluşur. Altın kartların stratejik önemi nedeniyle eğitimde Altın kartlar için kayıp ağırlığı 3 kat artırılmıştır.
+\end{itemize}
+
+\subsection{2. Sezgisel Kural Motoru (\texttt{rule\_engine.py})}
+Yapay zekâ modeli kart sinerjisini iyi öğrense de özel kart kısıtlarını her zaman tek başına garanti edemez. Bu yüzden modelin ürettiği adaylar kural motorundan geçirilir:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Provizyon Limiti ve Bütçe Uyumu:} Kalan provizyon bütçesini aşan kartlar elenir; boş slot başına hedef provizyona yakın kartlar önceliklendirilir.
+    \item \textbf{Özel Deste Kuralları:} Destede \textit{Renfri} varsa yalnızca birim kartları, \textit{Golden Nekker} varsa 9 ve altı provizyonlu kartlar, \textit{Shupe} veya \textit{Radeyah} varsa destede tekrar etmeyen kartlar önerilir.
+    \item \textbf{Dinamik Rol Dengesi:} \texttt{tagger.py} ile kartlara atanan \textit{Thinning}, \textit{Control}, \textit{Engine} ve \textit{Pointslam} etiketlerine göre destede eksik kalan roller desteklenir.
+    \item \textbf{Arketip Uyumu:} Destedeki baskın kart kategorileri (örneğin \textit{Vampire}, \textit{Wild Hunt}, \textit{Soldier}) tespit edilerek aynı arketipteki aday kartların skoru artırılır.
+\end{itemize}
+
+\subsection{3. Arka Uç (FastAPI) ve Ön Yüz (React + Vite)}
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Bileşen} & \textbf{Görev} \\
+\midrule
+\texttt{backend/main.py} & FastAPI REST API (kart sorgu, deste doğrulama, yapay zekâ önerisi) \\
+\texttt{backend/Gwent\_Deck\_Model.py} & Set Transformer mimarisi, eğitim ve çıkarım (\textit{inference}) sınıfı \\
+\texttt{backend/rule\_engine.py} & Kural filtreleme, rol kotası, arketip uyumu ve nihai puanlama \\
+\texttt{backend/tagger.py} & Kart yetenek metinlerinden rol etiketi çıkarımı \\
+\texttt{backend/checkpoints/gwent\_best.pt} & Eğitilmiş model ağırlıkları \\
+\texttt{frontend/} & React ve Vite ile geliştirilmiş deste kurma arayüzü \\
+\bottomrule
+\end{tabular}
+\caption{Projedeki ana dosya ve klasörlerin özeti}
+\end{table}
+
+\section{Veri Seti ve Paylaşım Politikası}
+Modelin eğitiminde kullanılan ham veri seti ve yerel veritabanı dosyası hem büyük boyutu hem de veri paylaşım hassasiyeti nedeniyle GitHub deposuna dahil edilmemiştir. Depoda yalnızca projenin kaynak kodları ve eğitilmiş model ağırlıkları (\texttt{gwent\_best.pt}) paylaşılmaktadır.
+
+\section{Yasal Uyarı ve Lisans Bildirimi}
+\textbf{GWENT: The Witcher Card Game} oyununa ait tüm fikri mülkiyet hakları, ticari markalar, kart isimleri, yetenek metinleri, oyun kuralları ve ilgili tüm varlıklar münhasıran \textbf{CD PROJEKT S.A. / CD PROJEKT RED}'e aittir.
+
+Bu proje, tamamen \textbf{hobi ve kişisel öğrenme amacıyla} geliştirilmiş gayriresmî ve ticari olmayan bir çalışmadır. Geliştirici, CD PROJEKT RED'e ait hiçbir materyal üzerinde hak iddia etmemekte ve herhangi bir resmi bağ veya onay beyan etmemektedir. Geliştirme sürecinde kullanılan kart verileri, yalnızca CD PROJEKT RED'in herkese açık olarak izin verdiği API sınırları çerçevesinde çekilmiştir. Detaylı lisans metni için depodaki \texttt{LICENSE} dosyasına bakınız.
+
+\end{document}
