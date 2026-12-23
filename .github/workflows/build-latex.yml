@@ -1,0 +1,40 @@
+name: Build LaTeX PDFs
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'GwentAI_Overview.tex'
+      - 'GwentAI_Overview_EN.tex'
+      - '.github/workflows/build-latex.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build_latex:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-actions[bot]'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile Turkish LaTeX overview to PDF
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: GwentAI_Overview.tex
+          args: -pdf -interaction=nonstopmode
+
+      - name: Compile English LaTeX overview to PDF
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: GwentAI_Overview_EN.tex
+          args: -pdf -interaction=nonstopmode
+
+      - name: Commit generated PDFs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add GwentAI_Overview.pdf GwentAI_Overview_EN.pdf
+          git diff --staged --quiet || (git commit -m "Build PDF overviews from LaTeX [skip ci]" && git push)

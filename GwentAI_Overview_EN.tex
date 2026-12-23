@@ -1,0 +1,99 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    urlcolor=blue!60!black,
+    pdftitle={GwentAI - Project Overview},
+    pdfauthor={Alperen}
+}
+
+\title{\textbf{GwentAI: AI-Powered Deck Recommendation System}\\[0.4em]
+\large Simplified Project Overview and Architecture Guide}
+\author{Alperen}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\textbf{GwentAI} is an unofficial, AI-powered deckbuilding assistant developed as a personal hobby and learning project for \textit{GWENT: The Witcher Card Game}. Given a player's chosen Leader ability and current cards, the system recommends the most synergistic cards for missing deck slots while validating the deck against core game rules in real time. It combines a PyTorch-based \textit{Set Transformer} deep learning model with a Gwent-specific \textit{Heuristic Rule Engine}, a FastAPI backend, and a React web interface.
+\end{abstract}
+
+\section{What Does the Project Do?}
+Building an effective Gwent deck requires more than picking individually strong cards: cards must synergize with each other, stay within the provision budget, obey faction and copy restrictions, and maintain a healthy balance of gameplay roles. \textbf{GwentAI} simplifies this process with four core capabilities:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Smart Card Recommendations:} Ranks high-synergy candidate cards to fill missing slots in a partial deck.
+    \item \textbf{Live Deck Validation:} Automatically checks standard Gwent deck rules---at least 25 cards, at least 13 Units, leader provision budget, copy limits (max 1 per Gold, max 2 per Bronze), and faction compatibility.
+    \item \textbf{Strategic Re-Ranking:} Filters and re-scores raw neural network predictions according to deck archetypes and missing strategic roles.
+    \item \textbf{Interactive Web Interface:} Lets users search and filter cards, pick Leaders and Stratagems, and add AI-recommended cards to their deck with a single click.
+\end{itemize}
+
+\section{How Does It Work? (Simplified Pipeline)}
+When a user requests recommendations from the web UI, the system runs a four-step pipeline:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Request Preparation:} The selected Leader, faction, current deck cards, and number of missing slots are sent to the \texttt{/api/recommend} backend endpoint.
+    \item \textbf{Deep Learning Prediction (Set Transformer):} The trained PyTorch model analyzes the deck and outputs the top 20 candidate cards with the highest predicted synergy for each empty slot.
+    \item \textbf{Rule Engine Filtering \& Re-Scoring:} The heuristic rule engine filters out invalid candidates and re-ranks the remaining cards based on Gwent rules and deck balance.
+    \item \textbf{Final Presentation:} The top 5 highest-scoring recommendations, enriched with full card metadata, are returned to the user interface.
+\end{enumerate}
+
+\section{Core Components}
+
+\subsection{1. AI Model (\texttt{GwentSetTransformer})}
+The neural network is implemented in PyTorch inside \texttt{backend/Gwent\_Deck\_Model.py}.
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Unordered Set Design:} Because card order inside a deck does not matter, the model omits positional encoding and treats a deck as an unordered set.
+    \item \textbf{Multi-Feature Embeddings:} Each card is represented as the sum of four learned embeddings: Card ID, Card Type (Unit, Special, Artifact, Leader, Stratagem), Faction, and Card Color (Bronze, Gold, Leader).
+    \item \textbf{Masked Prediction Training:} Inspired by \textit{Masked Language Modeling} (MLM), random cards in a deck are masked during training so the model learns to predict missing cards from the surrounding deck context, enhanced with random card-drop data augmentation.
+    \item \textbf{Architecture Summary:} 256-dimensional embeddings, 8 attention heads, and 4 Transformer Encoder layers. Because Gold cards define deck identity, their loss weight is scaled up by 3x during training.
+\end{itemize}
+
+\subsection{2. Heuristic Rule Engine (\texttt{rule\_engine.py})}
+While the Transformer learns strong card synergies, special deck-building constraints are better guaranteed explicitly. The rule engine refines the model's top candidates through layered rules:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Provision Hard Limit \& Budget Fit:} Removes cards exceeding the remaining provision budget and favors cards close to the target provision per open slot.
+    \item \textbf{Special Deck Constraints:} Enforces Unit-only picks when \textit{Renfri} is present, $\le 9$ provision cards for \textit{Golden Nekker} decks (excluding Ciri: Nova and Golden Nekker), and singleton (no-duplicate) picks for \textit{Shupe} or \textit{Radeyah} decks.
+    \item \textbf{Dynamic Role Quotas:} Uses role tags generated by \texttt{tagger.py} (\textit{Thinning}, \textit{Control}, \textit{Engine}, \textit{Pointslam}) to boost candidates that fill underrepresented roles in the deck.
+    \item \textbf{Archetype Cohesion:} Detects dominant card categories (e.g., \textit{Vampire}, \textit{Wild Hunt}, \textit{Soldier}) in the current deck and boosts matching archetype candidates.
+\end{itemize}
+
+\subsection{3. Backend (FastAPI) and Frontend (React + Vite)}
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Component} & \textbf{Responsibility} \\
+\midrule
+\texttt{backend/main.py} & FastAPI REST API (card search, deck validation, AI recommendations) \\
+\texttt{backend/Gwent\_Deck\_Model.py} & Set Transformer architecture, training loop, and inference wrapper \\
+\texttt{backend/rule\_engine.py} & Rule filtering, role quotas, archetype cohesion, and final scoring \\
+\texttt{backend/tagger.py} & Keyword-based role tag extraction from card ability text \\
+\texttt{backend/checkpoints/gwent\_best.pt} & Pre-trained model weights \\
+\texttt{frontend/} & React and Vite interactive deckbuilder web interface \\
+\bottomrule
+\end{tabularx}
+\caption{Summary of primary project files and directories}
+\end{table}
+
+\section{Dataset and Distribution Policy}
+The raw training dataset and local database are intentionally excluded from this GitHub repository due to size and data-sharing considerations. Only the author's source code and the trained model weights (\texttt{gwent\_best.pt}) are distributed.
+
+\section{Legal Disclaimer and License}
+All intellectual property rights, trademarks, card names, ability texts, game mechanics, and related assets of \textbf{GWENT: The Witcher Card Game} belong exclusively to \textbf{CD PROJEKT S.A. / CD PROJEKT RED}.
+
+This project is an unofficial, non-commercial \textbf{hobby and educational project}. The author makes no claim of ownership, endorsement, sponsorship, or affiliation with CD PROJEKT RED. Any card data accessed during development was obtained strictly within the scope permitted by publicly accessible APIs/endpoints. Please see the \texttt{LICENSE} file in the repository for full licensing terms.
+
+\end{document}

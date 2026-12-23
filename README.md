@@ -8,7 +8,9 @@
 
 **GwentAI** is an unofficial, AI-powered deckbuilding assistant developed as a personal hobby and learning project for *GWENT: The Witcher Card Game*.
 
-For a simplified overview of how the project works, see [GwentAI_Overview.tex](GwentAI_Overview.tex).
+### Project Overview (PDF & LaTeX)
+- **English:** [GwentAI_Overview_EN.pdf](GwentAI_Overview_EN.pdf) (viewable directly on GitHub) | [LaTeX Source](GwentAI_Overview_EN.tex)
+- **Türkçe:** [GwentAI_Overview.pdf](GwentAI_Overview.pdf) (GitHub üzerinde doğrudan görüntülenebilir) | [LaTeX Kaynağı](GwentAI_Overview.tex)
 
 ### Features
 - **Set Transformer Model (`backend/Gwent_Deck_Model.py`):** Treats a deck as an unordered set (no positional encoding) and predicts high-synergy replacement cards for missing slots using PyTorch.
@@ -29,7 +31,9 @@ This is an unofficial, non-commercial **hobby project** developed solely for edu
 
 **GwentAI**, *GWENT: The Witcher Card Game* için hobi ve öğrenme amacıyla geliştirilmiş gayriresmî, yapay zekâ destekli bir deste oluşturma (deckbuilding) asistanıdır.
 
-Projenin basitleştirilmiş mimari ve çalışma açıklaması için [GwentAI_Overview.tex](GwentAI_Overview.tex) dosyasına bakabilirsiniz.
+### Proje Özeti (PDF ve LaTeX)
+- **Türkçe:** [GwentAI_Overview.pdf](GwentAI_Overview.pdf) (GitHub üzerinde doğrudan görüntülenebilir) | [LaTeX Kaynağı](GwentAI_Overview.tex)
+- **English:** [GwentAI_Overview_EN.pdf](GwentAI_Overview_EN.pdf) (viewable directly on GitHub) | [LaTeX Source](GwentAI_Overview_EN.tex)
 
 ### Özellikler
 - **Set Transformer Modeli (`backend/Gwent_Deck_Model.py`):** Kart destesini sırasız bir küme olarak işleyip eksik kart slotları için sinerji tabanlı öneriler üretir.

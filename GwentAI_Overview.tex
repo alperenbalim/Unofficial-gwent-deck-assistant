@@ -2,10 +2,11 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[turkish]{babel}
+\usepackage[turkish,shorthands=:!]{babel}
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{hyperref}
 \usepackage{booktabs}
+\usepackage{tabularx}
 \usepackage{enumitem}
 \usepackage{xcolor}
 
@@ -27,7 +28,7 @@
 \maketitle
 
 \begin{abstract}
-\textbf{GwentAI}, \textit{GWENT: The Witcher Card Game} için hobi ve öğrenme amacıyla geliştirilmiş yapay zekâ destekli bir deste oluşturma (deckbuilding) asistanıdır. Proje, bir oyuncunun seçtiği lider yeteneği ve mevcut kartlarına bakarak destedeki eksik slotlar için en uyumlu kartları önerir; aynı zamanda destenin temel oyun kurallarına uygunluğunu canlı olarak kontrol eder. Sistem, PyTorch tabanlı bir \textit{Set Transformer} derin öğrenme modelini, Gwent'e özgü sezgisel bir kural motoru (\textit{Heuristic Rule Engine}), FastAPI tabanlı bir arka uç servisi ve React tabanlı bir web arayüzü ile birleştirir.
+\textbf{GwentAI}, \textit{GWENT: The Witcher Card Game} için hobi ve öğrenme amacıyla geliştirilmiş gayriresmî, yapay zekâ destekli bir deste oluşturma (deckbuilding) asistanıdır. Proje, bir oyuncunun seçtiği lider yeteneği ve mevcut kartlarına bakarak destedeki eksik slotlar için en uyumlu kartları önerir; aynı zamanda destenin temel oyun kurallarına uygunluğunu canlı olarak kontrol eder. Sistem, PyTorch tabanlı bir \textit{Set Transformer} derin öğrenme modelini, Gwent'e özgü sezgisel bir kural motoru (\textit{Heuristic Rule Engine}), FastAPI tabanlı bir arka uç servisi ve React tabanlı bir web arayüzü ile birleştirir.
 \end{abstract}
 
 \section{Proje Ne Yapar?}
@@ -71,7 +72,8 @@ Yapay zekâ modeli kart sinerjisini iyi öğrense de özel kart kısıtlarını 
 \subsection{3. Arka Uç (FastAPI) ve Ön Yüz (React + Vite)}
 \begin{table}[h]
 \centering
-\begin{tabular}{@{}ll@{}}
+\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
 \toprule
 \textbf{Bileşen} & \textbf{Görev} \\
 \midrule
@@ -82,7 +84,7 @@ Yapay zekâ modeli kart sinerjisini iyi öğrense de özel kart kısıtlarını 
 \texttt{backend/checkpoints/gwent\_best.pt} & Eğitilmiş model ağırlıkları \\
 \texttt{frontend/} & React ve Vite ile geliştirilmiş deste kurma arayüzü \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \caption{Projedeki ana dosya ve klasörlerin özeti}
 \end{table}
 
